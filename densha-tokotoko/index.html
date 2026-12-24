@@ -115,7 +115,7 @@ nav svg{width:26px;height:26px;display:block}
   const load = i => { const m = pg[i]?.querySelector('img[data-src]'); if (m) { m.src = m.dataset.src; m.removeAttribute('data-src'); m.decode?.().catch(() => {}); } };
   // ゆれるコマ（1ページに3枚）。読みこめなかったら、少し待ってやり直す
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const loaded = m => new Promise((ok, no) => { if (m.complete && m.naturalWidth) return ok(m); m.addEventListener('load', () => ok(m), { once: true }); m.addEventListener('error', no, { once: true }); if (m.complete && m.src) m.src = m.src; });
+  const loaded = m => new Promise((ok, no) => { if (m.complete && m.naturalWidth) return ok(m); m.addEventListener('load', () => ok(m), { once: true }); m.addEventListener('error', no, { once: true }); if (m.complete && m.src) { const u = m.src; m.removeAttribute('src'); m.src = u; } });   // Safari は src を外してからでないと読み直さない
   const again = async (f, n = 4) => { for (let k = 0; ; k++) try { return await f(); } catch (e) { if (k + 1 >= n) throw e; await wait(400 * 2 ** k); } };
   const base = i => { load(i); return again(() => loaded(pg[i].querySelector('.pic img'))); };
   const got = new Map();

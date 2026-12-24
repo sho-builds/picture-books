@@ -31,7 +31,7 @@ PAGES.forEach((p,i)=>{
   p.art.addEventListener('click',e=>tap(p,i,e));
   el('i',i?'':'on',$('dots'));
 });
-function layer(p,name,cls,box){ const m=new Image; m.alt=''; m.className=cls; m.decoding='async'; if(box){const S=p.spec; Object.assign(m.style,{left:box[0]+'px',top:box[1]+'px',width:box[2]+'px',height:box[3]+'px'})} m.dataset.n=name; p.art.append(m); p.imgs.push(m); return m }
+function layer(p,name,cls,box){ const m=new Image; m.alt=''; m.className=cls; m.decoding=p.k==='win'?'sync':'async'; if(box){const S=p.spec; Object.assign(m.style,{left:box[0]+'px',top:box[1]+'px',width:box[2]+'px',height:box[3]+'px'})} m.dataset.n=name; p.art.append(m); p.imgs.push(m); return m }
 function dress(p){ // put the pictures of a page in place (again when the screen turns)
   p.art.textContent=''; p.imgs=[]; p.loaded=0; p.fr=null; p.lay={};
   p.spec=p.k==='win'?WIN:TOWN[form]; const S=p.spec; p.art.style.width=S.w+'px'; p.art.style.height=S.h+S.ext+'px';
@@ -43,10 +43,15 @@ function dress(p){ // put the pictures of a page in place (again when the screen
   show(p,true);
 }
 // ---- pictures come in just before they are needed and leave when far away
-function load(p,frames){ let q=[]; for(const m of p.imgs)if(!m.src)q.push(new Promise(r=>{m.onload=m.onerror=r; m.src=src(m.dataset.n)}));
-  if(p.k==='win'&&frames&&!p.fr){ const F=p.fr={}; for(const n of['op0','op1','op2','op3','lp1','lp2','lp3','lp4','lp5','lp6','lp7']){const m=new Image; m.src=src(p.who+'-'+n); q.push(m.decode().then(()=>{F[n]=m}).catch(()=>{}))} }
+const FR=['op0','op1','op2','op3','lp1','lp2','lp3','lp4','lp5','lp6','lp7'];
+const get=async(m,s,want)=>{ // one picture; if it does not come, wait a little and ask again
+  for(let k=0;k<5;k++){ if(k){await new Promise(r=>setTimeout(r,350*2**k)); if(want())m.removeAttribute('src')} if(!want())return false; // Safari asks again only after src is taken away
+    if(await new Promise(r=>{m.onload=()=>r(m.naturalWidth>0);m.onerror=()=>r(false);m.src=s}))return true }
+  m.removeAttribute('src'); return false };
+function load(p,frames){ let q=[]; for(const m of p.imgs){ if(!m.src){m.away=false; m.come=get(m,src(m.dataset.n),()=>m.isConnected&&!m.away)} q.push(m.come) }
+  if(p.k==='win'&&frames){ const F=p.fr??={}, W=p.way??={}; for(const n of FR)if(!F[n])q.push(W[n]??=(async()=>{ const m=new Image; m.decoding='sync'; if(await get(m,src(p.who+'-'+n),()=>p.fr===F))F[n]=m; delete W[n] })()) }
   return Promise.all(q) }
-function free(p){ for(const m of p.imgs)if(m.src)m.removeAttribute('src'); p.fr=null }
+function free(p){ for(const m of p.imgs)if(m.src){m.away=true;m.removeAttribute('src')} p.fr=p.way=null }
 async function around(){ const c=cur; await load(PAGES[c],true); if(c!==cur)return; for(const d of[1,-1,2]){const p=PAGES[c+d]; if(p){await load(p,d<2); if(c!==cur)return}} PAGES.forEach((p,i)=>{if(Math.abs(i-c)>2)free(p)}) }
 // ---- words
 function say(p,html){ if(p.said===html)return; p.said=html; const w=p.words; if(w.innerHTML===''){w.innerHTML=html;return} w.classList.add('sw'); clearTimeout(p.wt); p.wt=setTimeout(()=>{w.innerHTML=html;w.classList.remove('sw')},200) }
@@ -62,7 +67,7 @@ function show(p,now){
 function hit(p,e){ const S=p.spec,r=p.art.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*S.w,y=(e.clientY-r.top)/r.height*(S.h+S.ext); let best=null,bd=1e9;
   if(e.detail===0&&!e.clientX)return null; const t=META['town'+form]; for(const w of WHO){const h=t[w].hot,cx=(h[0]+h[2])/2,cy=(h[1]+h[3])/2,rx=(h[2]-h[0])/2+40,ry=(h[3]-h[1])/2+45,d=Math.hypot((x-cx)/rx,(y-cy)/ry); if(d<1.15&&d<bd){bd=d;best=w}} return best }
 function tap(p,i,e){
-  const k=WHO.indexOf(p.who);
+  const k=WHO.indexOf(p.who); load(p,true); // anything that failed to come is asked for again
   if(p.k==='cover'){light(2); go(1); return}
   if(p.k==='dark'){ const w=hit(p,e)||WHO.find(w=>!p.lit.has(w)); if(!w){p.lit.clear();off(2)} else if(p.lit.has(w)){p.lit.delete(w);off(WHO.indexOf(w))} else {p.lit.add(w);light(WHO.indexOf(w))} show(p); return }
   if(p.k==='win'){ if(p.busy)return; p.st=(p.st+1)%3; if(p.st===1){light(k);taught++;p.busy=1;setTimeout(()=>p.busy=0,450)} if(p.st===2){taught++;open_(k);curtain(p)} if(p.st===0){off(k);stop(p)} show(p); return }
@@ -72,8 +77,9 @@ function tap(p,i,e){
 }
 // ---- the curtain and the little movements
 function stop(p){ cancelAnimationFrame(p.raf); p.run=0; p.cv?.getContext('2d').clearRect(0,0,p.cv.width,p.cv.height) }
-function curtain(p){ stop(p); const F=p.fr||{},g=p.cv.getContext('2d'),W=p.cv.width,H=p.cv.height,T=LOOP[p.who],ms=T.reduce((a,b)=>a+b),mix=p.who==='chicks'; if(!F.op0||calm){p.busy=0;return}
-  p.busy=1; const t0=performance.now(),D=820,run=p.run=Symbol(); const L=[null,F.lp1,F.lp2,F.lp3,F.lp4,F.lp5,F.lp6,F.lp7],O=[F.op0,F.op1,F.op2,F.op3,null];
+function curtain(p,late){ stop(p); const F=p.fr||{},g=p.cv.getContext('2d'),W=p.cv.width,H=p.cv.height,T=LOOP[p.who],ms=T.reduce((a,b)=>a+b),mix=p.who==='chicks',run=p.run=Symbol(); if(calm){p.busy=0;return}
+  if(!FR.every(n=>F[n])&&!late){ p.busy=0; const t=performance.now(); load(p,true).then(()=>setTimeout(()=>{ if(p.run===run&&p.st===2&&p.fr)curtain(p,true) },Math.max(0,800-performance.now()+t))); return } // the little pictures are still on their way: the window opens now and starts to move when they are here
+  p.busy=1; const D=820,t0=performance.now()-(late?D+300:0); const L=[null,F.lp1,F.lp2,F.lp3,F.lp4,F.lp5,F.lp6,F.lp7],O=[F.op0,F.op1,F.op2,F.op3,null];
   const put=(m,a)=>{ if(m&&a>0){g.globalAlpha=a; g.drawImage(m,0,0,W,H)} };
   const step=t=>{ if(p.run!==run)return; const e=t-t0; g.clearRect(0,0,W,H);
     if(e<D){ const u=e/D, x=(1-(1-u)**1.7)*4, k=Math.min(3,x|0), f=x-k; if(k<3){put(O[k],1); put(O[k+1],f)} else put(O[3],1-f) }
