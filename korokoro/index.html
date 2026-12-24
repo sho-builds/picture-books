@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ころころ どこいくの？</title>
+<meta name="description" content="赤いボールについていって、かくれた動物をさがす絵本。">
+<meta property="og:title" content="ころころ どこいくの？"><meta property="og:description" content="赤いボールについていって、かくれた動物をさがす絵本。"><meta property="og:image" content="https://sho-builds.github.io/picture-books/covers/korokoro.jpg">
+<link rel="icon" href="../icon.png"><link rel="apple-touch-icon" href="../icon.png">
+<style>
+@font-face{font-family:Maru;src:url(maru.woff2) format("woff2");font-weight:900}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#cfe9ea;overflow:hidden;overscroll-behavior:none;font-family:Maru,"Hiragino Maru Gothic ProN","Zen Maru Gothic",sans-serif;font-weight:900;color:#4a2f22}
+#book{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
+canvas{display:block;width:100%;height:100%}
+button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;position:fixed;display:grid;place-items:center;border-radius:50%;background:#fff8e8e6;box-shadow:0 3px 0 #0000001f,0 6px 18px #3a241826;transition:transform .15s,opacity .3s}
+button:active{transform:scale(.92)}
+button:focus-visible{outline:4px solid #d8121c;outline-offset:3px}
+button[hidden],svg [hidden]{display:none}
+.turn{bottom:max(16px,env(safe-area-inset-bottom));width:64px;height:64px}
+#prev{left:16px}#next{right:16px}
+#snd{top:12px;right:12px;width:44px;height:44px;opacity:.85}
+svg{display:block}
+#dots{position:fixed;left:96px;right:96px;bottom:44px;height:8px;max-width:360px;margin:auto;border-radius:8px;background:#fff8e8b8;pointer-events:none}
+#dots i{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:linear-gradient(115deg,#d8121c 38%,#fff4dc 38% 60%,#d8121c 60%);box-shadow:0 2px 5px #0003;transition:left .7s cubic-bezier(.3,.8,.3,1),transform .7s cubic-bezier(.3,.8,.3,1)}
+@media (min-aspect-ratio:105/100){#dots{margin:0;right:auto;width:190px}}
+#wait{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#cfe9ea;font-size:24px;transition:opacity .5s}
+#wait b{width:64px;height:64px;border-radius:50%;background:linear-gradient(90deg,#d8121c 40%,#fff4dc 40% 58%,#d8121c 58%);animation:r 1.6s linear infinite}
+#wait.off{opacity:0;pointer-events:none}
+#say{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#wait b{animation-duration:6s}#dots i{transition:none}}
+</style>
+</head>
+<body>
+<div id="book" tabindex="0" role="application" aria-label="絵本 ころころ どこいくの？"><canvas id="c"></canvas></div>
+<div id="say" aria-live="polite"></div>
+<div id="dots" aria-hidden="true"><i></i></div>
+<button id="prev" class="turn" aria-label="まえの ページ" hidden><svg width="40" height="40" viewBox="0 0 30 30"><path d="M19 6 10 15l9 9" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button id="next" class="turn" aria-label="つぎの ページ"><svg width="40" height="40" viewBox="0 0 30 30"><path id="fw" d="m11 6 9 9-9 9" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g id="re" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M22.500 15a7.500 7.500 0 1 1-2.600-5.700"/><path d="M21 4.500v5.500h-5.500"/></g></svg></button>
+<button id="snd" aria-label="おとを けす" aria-pressed="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z" fill="currentColor"/><path id="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path id="off" d="m16 9.500 5 5m0-5-5 5" hidden/></svg></button>
+<div id="wait"><b></b><span>ころころ…</span></div>
+<a id="shelf" href="../index.html" aria-label="ほんだなへ もどる" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v13M9 5v13M13.500 6.200l3.400 11.800M3 20.500h18" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round"/></svg></a>
+<style>
+#shelf{position:fixed;z-index:9;left:14px;width:52px;height:52px;border-radius:50%;background:#fff8e8;color:#5a2a14;display:grid;place-items:center;box-shadow:0 2px 0 #0000002e,0 4px 14px #2a1a0f2e;-webkit-tap-highlight-color:transparent}
+#shelf[hidden]{display:none}
+#shelf.first{bottom:max(16px,env(safe-area-inset-bottom))}
+#shelf.last{top:max(14px,env(safe-area-inset-top))}
+#shelf svg{width:28px;height:28px;display:block}
+#shelf:active{transform:scale(.93)}
+#shelf:focus-visible{outline:4px solid #2f5fa8;outline-offset:2px}
+#shelf{width:64px;height:64px;left:16px}#shelf.last{top:12px;width:52px;height:52px}
+</style>
+<script>function shelfButton(first,last){const a=document.getElementById('shelf');a.hidden=!(first||last);a.className=first?'first':'last'}</script>
+<script src="sound.js"></script>
+<script src="book.js"></script>
+</body>
+</html>

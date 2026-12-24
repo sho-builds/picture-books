@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>えほんの たな</title>
+<meta name="description" content="さわって めくる、小さな子どものための4冊の絵本。スマホやタブレットのブラウザで、そのまま読めます。">
+<meta property="og:title" content="えほんの たな"><meta property="og:description" content="さわって めくる、小さな子どものための4冊の絵本。"><meta property="og:image" content="https://sho-builds.github.io/picture-books/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7c948" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#2a3576" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="fonts/kiwi-maru.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Kiwi Maru";src:url(fonts/kiwi-maru.woff2) format("woff2");font-weight:500;font-display:swap}
+/* --c は絵本1冊の はば。画面の形から決める */
+:root{color-scheme:light dark;--wall:#f7c948;--glow:#ffe08a;--floor:#c9804a;--floor2:#b76f3c;--skirt:#fff3dc;--ink:#4a2a14;--c:min(38vw,21.5dvh);--lip:clamp(24px,4.4dvh,46px)}
+@media(prefers-color-scheme:dark){:root{--wall:#2a3576;--glow:#4254a6;--floor:#5a3a3a;--floor2:#4e3134;--skirt:#cfc6cf;--ink:#fff1d6}.lip,h1 img,.friends img{filter:brightness(.86)}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--floor)}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden;color:var(--ink);font:500 16px/1.7 "Kiwi Maru","Hiragino Maru Gothic ProN","Zen Maru Gothic",sans-serif;background:var(--floor);-webkit-user-select:none;user-select:none}
+.wall{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:max(1.4dvh,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));background:radial-gradient(90% 60% at 30% 12%,var(--glow),transparent) var(--wall)}
+h1{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.2vw}
+h1 img{display:block;height:min(12.5dvh,17.6vw);width:auto;filter:drop-shadow(0 5px 5px #5a30105c)}
+ul{list-style:none;margin:1dvh 0 0;padding:0;display:grid;grid-template-columns:repeat(2,var(--c));column-gap:calc(var(--c)*.17);row-gap:0;justify-content:center}
+li{position:relative;padding-top:1.8dvh}
+.book{position:relative;display:block;border-radius:3% 5% 5% 3%/2.2% 3.8% 3.8% 2.2%;transform-origin:50% 100%;transition:transform .22s cubic-bezier(.3,1.6,.5,1);margin-bottom:-5px;filter:drop-shadow(0 6px 5px #4a260f59)}
+.book img{display:block;width:100%;height:auto;aspect-ratio:3/4;border-radius:inherit;box-shadow:3px 1px 0 #fff8ea,4px 2px 0 #d9c7a6,6px 2px 0 #fff8ea,7px 3px 0 #c7b18c}
+.book::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#ffffff4d 0 .8%,#0000 1.6% 3.6%,#00000038 4.4%,#ffffff2e 5.6%,#0000 8%)}
+li:nth-of-type(odd) .book{transform:rotate(-.7deg)}li:nth-of-type(even) .book{transform:rotate(.6deg)}
+@media(hover:hover){.book:hover{transform:translateY(-3%) scale(1.02)!important}}
+.book:active{transform:translateY(-3%) scale(1.03)!important}
+.book:focus-visible{outline:5px solid #2f5fa8;outline-offset:6px}
+.lip{position:relative;z-index:1;grid-column:1/-1;height:var(--lip);margin:0 calc(var(--c)*-.13);border:0 solid;border-width:0 calc(var(--lip)*1.1);border-image:url(img/lip.webp) 0 90 fill/0 calc(var(--lip)*1.1) stretch;filter:drop-shadow(0 9px 6px #4a260f4d)}
+.floor{position:relative;flex:none;background:linear-gradient(var(--skirt) 0 1.5dvh,#0000003d 1.5dvh,#0000 calc(1.5dvh + 9px)),repeating-linear-gradient(90deg,#0000 0 118px,#00000024 118px 120px),linear-gradient(var(--floor),var(--floor2));text-align:center;padding:0 16px max(20px,env(safe-area-inset-bottom))}
+.friends{display:block;width:min(74vw,41dvh);margin:-12.5dvh auto 0;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;position:relative}
+.friends img{display:block;width:100%;height:auto;transform-origin:50% 92%}
+.friends.hop img{animation:hop .62s ease-out}
+@keyframes hop{0%{transform:scale(1)}18%{transform:scale(1.04,.94)}45%{transform:translateY(-4%) scale(.98,1.04)}72%{transform:scale(1.03,.96)}100%{transform:scale(1)}}
+.note{margin:1.4dvh auto 0;max-width:46em;color:#fff6e4;-webkit-user-select:text;user-select:text}
+.note p{margin:0 0 .5em;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.note small{font-size:13px;opacity:.92}.note a{color:inherit;text-underline-offset:3px}
+@media(min-aspect-ratio:11/10){
+  :root{--c:min(19.5vw,33.5dvh);--lip:clamp(20px,5.6dvh,50px)}
+  h1 img{height:min(17dvh,15vw)}
+  ul{grid-template-columns:repeat(4,var(--c));column-gap:calc(var(--c)*.15)}
+  .lip.mid{display:none}
+  .friends{width:min(46vw,46dvh);margin-top:-16dvh}
+  .wall{padding-bottom:17.5dvh}
+}
+@media(max-aspect-ratio:11/10){.wall{padding-bottom:14.5dvh}}
+@media(prefers-reduced-motion:reduce){.book{transition:none}.friends.hop img{animation:none}}
+</style>
+</head>
+<body>
+<div class="wall">
+  <h1 aria-label="どれを よむ？"><img src="img/title-1.webp" alt="" width="889" height="364"><img src="img/title-2.webp" alt="" width="853" height="368"></h1>
+  <ul aria-label="えほんの たな">
+    <li><a class="book" href="dare-no-akari/index.html"><img src="covers/dare-no-akari.jpg" width="720" height="960" alt="絵本「だれの あかり？」。雪の夜の街で、家の窓に灯りがともっている"></a></li>
+    <li><a class="book" href="udon-tsurutsuru/index.html"><img src="covers/udon-tsurutsuru.jpg" width="720" height="960" alt="絵本「うどん つるつる」。大きなどんぶりのうどんを、動物たちがのぞいている"></a></li>
+    <li class="lip mid" aria-hidden="true"></li>
+    <li><a class="book" href="densha-tokotoko/index.html"><img src="covers/densha-tokotoko.jpg" width="720" height="960" alt="絵本「でんしゃ とことこ」。花の丘を、動物を乗せた小さな電車が走っている"></a></li>
+    <li><a class="book" href="korokoro/index.html"><img src="covers/korokoro.jpg" width="720" height="960" alt="絵本「ころころ どこいくの？」。赤いボールが丘を転がっていく"></a></li>
+    <li class="lip" aria-hidden="true"></li>
+  </ul>
+</div>
+<div class="floor">
+  <button class="friends" id="friends" aria-label="どうぶつたちを さわる"><img src="img/friends.webp" width="1417" height="838" alt="敷物の上で、ぞうとうさぎとくまとひよこが、ひらいた絵本をかこんでいる"></button>
+  <div class="note">
+    <p>横にめくって、絵をさわって読みます。</p>
+    <p>「でんしゃ とことこ」のほかは、さわると小さな音が出ます。</p>
+    <p><small>書体: <a href="fonts/KiwiMaru-OFL.txt">Kiwi Maru</a>、<a href="fonts/ZenMaruGothic-OFL.txt">Zen Maru Gothic</a>（SIL Open Font License 1.1）</small></p>
+  </div>
+</div>
+<script>
+{
+  // 動物たちは、さわると ぴょんと はねる
+  const f = document.getElementById('friends');
+  f.addEventListener('click', () => { f.classList.remove('hop'); void f.offsetWidth; f.classList.add('hop'); });
+}
+</script>
+</body>
+</html>

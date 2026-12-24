@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>だれの あかり？</title>
+<meta name="description" content="まっくらな窓をさわると、灯りがついて影がうつる、寝る前の絵本。">
+<meta property="og:title" content="だれの あかり？"><meta property="og:description" content="まっくらな窓をさわると、灯りがついて影がうつる、寝る前の絵本。"><meta property="og:image" content="https://sho-builds.github.io/picture-books/covers/dare-no-akari.jpg">
+<link rel="icon" href="../icon.png"><link rel="apple-touch-icon" href="../icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Kiwi Maru";src:url(../fonts/kiwi-maru.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{color-scheme:dark;--night:#141d49;--deep:#0c1232;--ink:#161d4c;--cream:#fff1d2;--lamp:#ffc873}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--deep);color:var(--cream);font:500 17px/1.6 "Kiwi Maru","Hiragino Maru Gothic ProN","Zen Maru Gothic","Yu Gothic",sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage{position:relative;height:100%;max-width:165vh;margin:auto;overflow:hidden;background:var(--night)}
+#book{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0;touch-action:pan-x}
+#book::-webkit-scrollbar{display:none}
+.pg{position:relative;flex:0 0 100%;height:100%;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;background:#8791c4}
+.art{position:absolute;transform-origin:0 0;cursor:pointer;border:0;padding:0;background:none;display:block;touch-action:pan-x;outline-offset:-6px}
+.art img,.art canvas{position:absolute;display:block;max-width:none;pointer-events:none}
+.art .f{left:0;top:0;width:100%;height:100%}
+.on,.ly{transition:opacity .7s ease}
+.ly{opacity:0}.ly.on{opacity:1}
+.ring{position:absolute;width:300px;height:300px;margin:-150px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#ffe6ae66 0 30%,#ffd58a3d 55%,#ffd58a00);opacity:0;transition:opacity .5s}
+.hint .ring{opacity:1;animation:puff 2.8s ease-in-out infinite}
+@keyframes puff{50%{transform:scale(1.35)}}
+.words{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink);padding:0 64px 22px;pointer-events:none;line-height:1.32;transition:opacity .22s}
+.words p{margin:0;font-size:var(--big);text-wrap:balance;white-space:nowrap}
+.words p+p{font-size:var(--mid);margin-top:.12em}
+.words .s{font-size:var(--sml)!important;white-space:normal;word-break:keep-all}
+.words .n{white-space:nowrap;font-size:min(var(--sml),calc((100vw - 132px)/14.6))!important}
+.words.sw{opacity:0}
+.row{flex-direction:row;gap:1em;flex-wrap:wrap;align-content:center}.row p+p{margin:0}
+h1{position:absolute;margin:0;left:var(--tx);top:var(--ty);font-size:var(--ts);line-height:1.12;font-weight:500;color:var(--cream);text-shadow:0 0 .5em #ffb95a88,0 .04em .12em #0a1030;pointer-events:none;letter-spacing:.02em}
+.nav{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;border:0;background:#fff8e6e0;color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 0 #7d86b8;transition:opacity .3s}
+.nav:active{transform:translateY(2px);box-shadow:none}
+.nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.nav[hidden]{display:none}
+#prev,#snd{left:12px}#next{right:12px}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+#dots{position:absolute;left:0;right:0;bottom:max(7px,env(safe-area-inset-bottom));display:flex;gap:7px;justify-content:center;pointer-events:none}
+#dots i{width:8px;height:9px;border-radius:4px 4px 1px 1px;background:#5b659c}
+#dots i.on{background:#ffb648;box-shadow:0 0 6px 1px #ffcf80}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#wait{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(#141d49,#2b3a7c);transition:opacity .8s}
+#wait.off{opacity:0;pointer-events:none}
+#wait b{width:64px;height:78px;border-radius:32px 32px 6px 6px;border:7px solid #f3e9d8;background:linear-gradient(0deg,#ffc061 var(--p,0%),#26306b var(--p,0%))}
+@media(prefers-reduced-motion:reduce){.hint .ring{animation:none}#snow{display:none}.ly,.words{transition-duration:.01s}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <main id="book" tabindex="-1" aria-label="絵本 だれの あかり？"></main>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div id="dots" aria-hidden="true"></div>
+  <button class="nav" id="snd" aria-label="おとを けす"></button>
+  <button class="nav" id="prev" aria-label="まえの ページ" hidden><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+  <button class="nav" id="next" aria-label="つぎの ページ"></button>
+  <div id="wait" role="status"><b id="bar"></b>えほんを ひらいています</div>
+</div>
+<a id="shelf" href="../index.html" aria-label="ほんだなへ もどる" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v13M9 5v13M13.500 6.200l3.400 11.800M3 20.500h18" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round"/></svg></a>
+<style>
+#shelf{position:fixed;z-index:9;left:14px;width:52px;height:52px;border-radius:50%;background:#fff8e8;color:#5a2a14;display:grid;place-items:center;box-shadow:0 2px 0 #0000002e,0 4px 14px #2a1a0f2e;-webkit-tap-highlight-color:transparent}
+#shelf[hidden]{display:none}
+#shelf.first{bottom:max(12px,env(safe-area-inset-bottom))}
+#shelf.last{top:max(14px,env(safe-area-inset-top))}
+#shelf svg{width:28px;height:28px;display:block}
+#shelf:active{transform:scale(.93)}
+#shelf:focus-visible{outline:4px solid #2f5fa8;outline-offset:2px}
+#snd{bottom:max(76px,calc(env(safe-area-inset-bottom) + 64px))}
+</style>
+<script>function shelfButton(first,last){const a=document.getElementById('shelf');a.hidden=!(first||last);a.className=first?'first':'last'}</script>
+<script src="book.js"></script>
+</body>
+</html>
