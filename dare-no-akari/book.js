@@ -1,5 +1,5 @@
 {
-const $=id=>document.getElementById(id), book=$('book'), stage=$('stage'), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=id=>document.getElementById(id), book=$('book'), stage=$('stage'), calm=matchMedia('(prefers-reduced-motion:reduce)').matches; // the device asks for less motion: no page sliding, no snow. Curtains and animals are the book itself, so they always move
 // ---- the story. Each window: dark -> light and shadow -> curtain opens
 const NAMES={rabbit:'うさぎさん',elephant:'ぞうさん',cat:'ねこさん',bear:'くまさん',chicks:'ひよこさん'};
 const DOES={rabbit:'はみがき しゃか しゃか。',elephant:'おふろ ちゃぷ ちゃぷ。',cat:'ミルク ごく ごく。',bear:'えほん ぱら ぱら。',chicks:'もう ねんね。すう すう。'};
@@ -77,7 +77,7 @@ function tap(p,i,e){
 }
 // ---- the curtain and the little movements
 function stop(p){ cancelAnimationFrame(p.raf); p.run=0; p.cv?.getContext('2d').clearRect(0,0,p.cv.width,p.cv.height) }
-function curtain(p,late){ stop(p); const F=p.fr||{},g=p.cv.getContext('2d'),W=p.cv.width,H=p.cv.height,T=LOOP[p.who],ms=T.reduce((a,b)=>a+b),mix=p.who==='chicks',run=p.run=Symbol(); if(calm){p.busy=0;return}
+function curtain(p,late){ stop(p); const F=p.fr||{},g=p.cv.getContext('2d'),W=p.cv.width,H=p.cv.height,T=LOOP[p.who],ms=T.reduce((a,b)=>a+b),mix=p.who==='chicks',run=p.run=Symbol();
   if(!FR.every(n=>F[n])&&!late){ p.busy=0; const t=performance.now(); load(p,true).then(()=>setTimeout(()=>{ if(p.run===run&&p.st===2&&p.fr)curtain(p,true) },Math.max(0,800-performance.now()+t))); return } // the little pictures are still on their way: the window opens now and starts to move when they are here
   p.busy=1; const D=820,t0=performance.now()-(late?D+300:0); const L=[null,F.lp1,F.lp2,F.lp3,F.lp4,F.lp5,F.lp6,F.lp7],O=[F.op0,F.op1,F.op2,F.op3,null];
   const put=(m,a)=>{ if(m&&a>0){g.globalAlpha=a; g.drawImage(m,0,0,W,H)} };

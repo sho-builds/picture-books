@@ -14,7 +14,7 @@ const PAGES = [
   { ink: '#fff3d2', halo: '#1b2550a0', w: [['ボールも おやすみ。']], t: [['ボールも'], ['おやすみ。']], fin: 'おしまい', voice: 'night' },
 ];
 const $ = i => document.getElementById(i), cv = $('c'), cx = cv.getContext('2d'), book = $('book'), N = PAGES.length;
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;   // 端末で「動きを減らす」がオンのとき。ページめくりだけ短くする。ボールと動物は絵本の中身なので、いつも動かす
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = t => 1 - (1 - t) ** 3, back = t => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
 let META, vw = 0, vh = 0, dpr = 1, ori = 't', cur = 0, st = null, flip = null, puffs = [], dirty = true, ready = false;
 
@@ -95,7 +95,7 @@ function words(g, s, P, F) {
     const it = []; let W = 0;
     for (const q of L) { const roll = !!q.k, z = fs * (roll ? 1.16 : 1); g.font = `900 ${z}px Maru,"Hiragino Maru Gothic ProN",sans-serif`; for (const ch of q.k || q) { const f = g.measureText(ch).width, w = ch === ' ' ? z * .42 : f * (/[。、！？]/.test(ch) ? .74 : 1); it.push({ ch, w, z, roll, off: /[。、]/.test(ch) ? (f - w) / 2 : 0 }); W += w; } }
     const mx = vw - (t ? 28 : 150), k = W > mx ? mx / W : 1; let x = (vw - W * k) / 2, i = 0; g.textAlign = 'center';
-    for (const c of it) { const w = c.w * k; if (c.ch !== ' ') { const u = clamp((s.tx - t0 - i * .045) / .45), a = u * (1 - out); if (a > 0) { const wob = c.roll ? (i % 2 ? .16 : -.16) : 0, r = c.roll && !calm ? wob - (1 - ease(u)) * 4.2 : wob; put(c.ch, x + w / 2 + c.off * k - (c.roll && !calm ? (1 - ease(u)) * fs * 1.6 : 0), y + (c.roll ? (i % 2 ? -.05 : .05) * fs : 0), c.z * k, r, a, (1 - ease(u)) * (c.roll ? 0 : fs * .35), c.roll ? P.acc : P.ink); } i++; } x += w; }
+    for (const c of it) { const w = c.w * k; if (c.ch !== ' ') { const u = clamp((s.tx - t0 - i * .045) / .45), a = u * (1 - out); if (a > 0) { const wob = c.roll ? (i % 2 ? .16 : -.16) : 0, r = c.roll ? wob - (1 - ease(u)) * 4.2 : wob; put(c.ch, x + w / 2 + c.off * k - (c.roll ? (1 - ease(u)) * fs * 1.6 : 0), y + (c.roll ? (i % 2 ? -.05 : .05) * fs : 0), c.z * k, r, a, (1 - ease(u)) * (c.roll ? 0 : fs * .35), c.roll ? P.acc : P.ink); } i++; } x += w; }
     return i * .045;
   };
   const L = P[ori], out = P.hit ? clamp(s.hx * 4) : 0; let y = t ? Math.max(vh * .085, 46) + fs * .6 : Math.max(vh * .05, 20) + fs * .7, t0 = .1; const y0 = y;
@@ -103,10 +103,10 @@ function words(g, s, P, F) {
   if (P.fin) { const v = clamp((s.tx - 1.3) / 1.2), z = fs * 1.15; g.textAlign = 'center'; if (v > 0) [...P.fin].forEach((c, i) => put(c, vw / 2 + (i - (P.fin.length - 1) / 2) * z * 1.12, vh * (t ? .775 : .80), z, 0, ease(clamp(v * 1.6 - i * .15)))); }
   if (P.hit && s.hx > 0) {
     const u = s.hx - .15; g.textAlign = 'center'; const T = P.hit, z = fs * 1.06; g.font = `900 ${z}px Maru,"Hiragino Maru Gothic ProN",sans-serif`; const rows = t ? T.replace('、', '、\n').replace(/ (?=いっしょ)/, '\n').split('\n') : [T]; let yy = y0 + (t ? lh * .15 : lh * .3), j = 0;
-    for (const r of rows) { const ws = [...r].map(c => c === ' ' ? z * .4 : g.measureText(c).width * (/[。、！？]/.test(c) ? .74 : 1)); let W = ws.reduce((a, b) => a + b, 0), x = (vw - W) / 2; [...r].forEach((c, i) => { const v = clamp((u - j * .035) / .4); if (v > 0 && c !== ' ') put(c, x + ws[i] / 2 + (c === '、' ? ws[i] * .17 : 0), yy, z * Math.max(.01, calm ? 1 : back(v)), 0, clamp(v * 3)); x += ws[i]; j++; }); yy += lh; }
+    for (const r of rows) { const ws = [...r].map(c => c === ' ' ? z * .4 : g.measureText(c).width * (/[。、！？]/.test(c) ? .74 : 1)); let W = ws.reduce((a, b) => a + b, 0), x = (vw - W) / 2; [...r].forEach((c, i) => { const v = clamp((u - j * .035) / .4); if (v > 0 && c !== ' ') put(c, x + ws[i] / 2 + (c === '、' ? ws[i] * .17 : 0), yy, z * Math.max(.01, back(v)), 0, clamp(v * 3)); x += ws[i]; j++; }); yy += lh; }
     // 動物の声: 動物の上に、弓なりに大きく
     const m = s.e.m, q = m.say || [0, 0]; const v = clamp((s.hx - .30) / .5); if (v > 0) { const Z = fs * (t ? 1.45 : 1.7), X = F.x + q[0] * F.s, Y = F.y + q[1] * F.s; g.font = `900 ${Z}px Maru,"Hiragino Maru Gothic ProN",sans-serif`; const cs = [...P.sfx], ws = cs.map(c => c === ' ' ? Z * .3 : g.measureText(c).width * (/[！]/.test(c) ? .7 : .95)), W = ws.reduce((a, b) => a + b, 0); let x = clamp(X - W / 2, 14, vw - W - 14); const mid = x + W / 2;
-      cs.forEach((c, i) => { const xc = x + ws[i] / 2, d = (xc - mid) / W; x += ws[i]; if (c === ' ') return; const vv = clamp((s.hx - .30 - i * .06) / .4); if (vv <= 0) return; const zz = Z * Math.max(.01, calm ? 1 : back(vv)); g.save(); g.translate(xc, Y + d * d * Z * 1.5 + (calm ? 0 : Math.sin(s.hx * 5 + i * .9) * Z * .05 * clamp((8 - s.hx) / 3))); g.rotate(d * .5); g.font = `900 ${zz}px Maru,"Hiragino Maru Gothic ProN",sans-serif`; g.globalAlpha = clamp(vv * 3); g.strokeStyle = '#fffaf0'; g.lineWidth = zz * .3; g.strokeText(c, 0, 0); g.fillStyle = m.ink || '#e0602c'; g.fillText(c, 0, 0); g.restore(); }); }
+      cs.forEach((c, i) => { const xc = x + ws[i] / 2, d = (xc - mid) / W; x += ws[i]; if (c === ' ') return; const vv = clamp((s.hx - .30 - i * .06) / .4); if (vv <= 0) return; const zz = Z * Math.max(.01, back(vv)); g.save(); g.translate(xc, Y + d * d * Z * 1.5 + Math.sin(s.hx * 5 + i * .9) * Z * .05 * clamp((8 - s.hx) / 3)); g.rotate(d * .5); g.font = `900 ${zz}px Maru,"Hiragino Maru Gothic ProN",sans-serif`; g.globalAlpha = clamp(vv * 3); g.strokeStyle = '#fffaf0'; g.lineWidth = zz * .3; g.strokeText(c, 0, 0); g.fillStyle = m.ink || '#e0602c'; g.fillText(c, 0, 0); g.restore(); }); }
   }
 }
 
@@ -142,11 +142,11 @@ function tick(now) {
   if (!flip && e && e.ok) {
     const m = e.m, P = PAGES[s.p]; s.t += dt;
     if (s.p && s.tx < 4) { s.tx += dt; dirty = true; }
-    if (m.b && !bDone(s, m)) { const i0 = Math.floor(s.b * FPS); s.b += calm ? 9 : s.want ? Math.max(dt * 4, 1 / FPS) : dt; const i1 = Math.floor(s.b * FPS); dirty = true; if (i1 !== i0 && m.tick && m.tick.some(k => k > i0 && k <= i1)) Snd.play(P.roll, 1 - i1 / m.b.length, s.k++); }
+    if (m.b && !bDone(s, m)) { const i0 = Math.floor(s.b * FPS); s.b += s.want ? Math.max(dt * 4, 1 / FPS) : dt; const i1 = Math.floor(s.b * FPS); dirty = true; if (i1 !== i0 && m.tick && m.tick.some(k => k > i0 && k <= i1)) Snd.play(P.roll, 1 - i1 / m.b.length, s.k++); }
     if (s.want && bDone(s, m)) { s.want = false; s.a = 0; s.hint = 0; if (!s.found) { s.found = true; s.hx = .001; Snd.play('found'); $('say').textContent = P.hit + ' ' + P.sfx; } else s.hx = Math.min(s.hx, 5); Snd.play(P.voice); }
     if (s.a >= 0) { s.a += dt; dirty = true; if (s.a > (P.jump ? 1.70 : m.a.length / 16)) s.a = -1; }
     if (s.found && s.hx < 8) { s.hx += dt; dirty = true; }
-    if (m.a && !s.found && !P.jump && bDone(s, m) && !calm) { s.idle += dt; if (s.hint > 0) { s.hint -= dt / 1.0; dirty = true; } else if (s.idle > 4.5) { s.idle = 0; s.hint = 1; } }
+    if (m.a && !s.found && !P.jump && bDone(s, m)) { s.idle += dt; if (s.hint > 0) { s.hint -= dt / 1.0; dirty = true; } else if (s.idle > 4.5) { s.idle = 0; s.hint = 1; } }
   }
   if (puffs.length) { puffs = puffs.filter(p => (p.t += dt) < .8); dirty = true; }
   if (!dirty) return; dirty = false; cx.setTransform(dpr, 0, 0, dpr, 0, 0);

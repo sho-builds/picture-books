@@ -61,10 +61,8 @@ nav svg{width:26px;height:26px;display:block}
 .rail{flex:1;max-width:380px;height:26px;position:relative;margin:0 auto}
 .rail::before{content:"";position:absolute;left:0;right:0;bottom:2px;height:7px;border-top:3px solid #fff6e6;background:repeating-linear-gradient(90deg,#fff6e6cc 0 4px,#0000 4px 13px);filter:drop-shadow(0 1px 2px #2a1a0f66)}
 .rail svg{position:absolute;bottom:9px;left:calc((100% - 32px)*var(--p,0));width:32px;height:20px;transition:left .45s cubic-bezier(.3,.8,.4,1);filter:drop-shadow(0 1px 2px #2a1a0f66)}
-@media (prefers-reduced-motion:no-preference){
-  .toko .t i{animation:toko .36s steps(1) infinite}
-  .toko .t i:nth-child(even){animation-delay:-.18s}
-}
+.toko .t i{animation:toko .36s steps(1) infinite}
+.toko .t i:nth-child(even){animation-delay:-.18s}
 @keyframes toko{0%{transform:translateY(-.10em) rotate(-4deg)}50%{transform:translateY(.08em) rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.rail svg{transition:none}}
 </style>
@@ -105,7 +103,7 @@ nav svg{width:26px;height:26px;display:block}
     {"id": "p10", "sky": ["#8ea9e0", "#f3c9d0", "#ffdfb8"], "fx": 0.47, "html": "<p>うみの えきに<\/p><p>ついたよ。<\/p><p>ざざーん ざざーん。<\/p>", "alt": "夕方の砂浜で、うさぎさん、くまさん、ぞうさん、ひよこさんが笑っている。うしろに電車と海", "box": [0.13, 0.4, 0.72, 0.38]},
     {"id": "p11", "cls": "night", "sky": ["#1d2858", "#4a5397", "#d7a0a3"], "fx": 0.54, "html": "<p>かえりは みんな<\/p><p>すう すう すう。<\/p><p><span class=\"end\">おしまい<\/span><\/p><button class=\"go\" data-to=\"0\">もういちど よむ<\/button>", "alt": "夕ぐれの丘を、窓に明かりのついた電車が帰っていく。みんな目をとじて眠っている", "box": [0.17, 0.36, 0.77, 0.37]}];
   const book = document.getElementById('book'), prev = document.getElementById('prev'), next = document.getElementById('next'), rail = document.getElementById('rail');
-  const still = matchMedia('(prefers-reduced-motion:reduce)');
+  const still = matchMedia('(prefers-reduced-motion:reduce)');   // 端末で「動きを減らす」がオンのとき。ページのすべりだけやめる。電車のゆれは小さく、絵本の中身なので、いつも動かす
   book.innerHTML = pages.map((p, i) => `<section class="pg ${p.cls || ''}" style="--a:${p.sky[0]};--b:${p.sky[1]};--c:${p.sky[2]};--fx:${p.fx};--sky:${p.up || .78}">
     <div class="txt">${p.html.replace(/\{(\d)\}/g, (_, n) => toko(+n) + '。')}</div>
     <div class="pic"><img decoding="sync" ${i > 1 ? 'data-' : ''}src="img/${p.id}.webp" alt="${p.alt}"></div></section>`).join('');
@@ -143,7 +141,7 @@ nav svg{width:26px;height:26px;display:block}
   let now = null;
   const stop = () => { clearInterval(timer); timer = 0; if (now) { now.on?.end(); now = null; } pg.forEach(p => p.classList.remove('toko')); };
   const wobble = (i, n = 16) => {
-    if (still.matches) return; stop(); const me = now = { on: null }, el = pg[i]; let k = 0; el.classList.add('toko');
+    stop(); const me = now = { on: null }, el = pg[i]; let k = 0; el.classList.add('toko');
     timer = setInterval(() => { if (++k < n) return me.on?.put(k % 4); if (me.on) stop(); else el.classList.remove('toko'); }, 150);
     frames(i)?.then(f => { if (now !== me) return; me.on = stage(el.querySelector('.pic'), f, pages[i].box); k = 0; el.classList.add('toko'); }).catch(e => { console.warn('toko', e); if (now === me) stop(); });
   };
